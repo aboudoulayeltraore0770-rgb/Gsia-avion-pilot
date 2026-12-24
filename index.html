@@ -73,8 +73,8 @@ footer{text-align:center;padding:16px;color:#ffd700}
 <h2>🎓 Mode Formation - Apprendre à Piloter</h2>
 <div class="lesson"><b>Leçon 1 - Sur la piste :</b> Au départ, altitude 0, vitesse 0. L'avion est posé sur ses roues.</div>
 <div class="lesson"><b>Leçon 2 - Roulage :</b> Pousse la manette des gaz, l'avion roule de plus en plus vite sur la piste.</div>
-<div class="lesson"><b>Leçon 3 - Décollage :</b> À 250 km/h, tire doucement sur le manche avec Monter, le nez se lève.</div>
-<div class="lesson"><b>Leçon 4 - Vol :</b> Garde l'altitude, surveille carburant et cap. Pilote automatique possible.</div>
+<div class="lesson"><b>Leçon 3 - Décollage :</b> À 250 km/h, clique sur Monter, le nez se lève.</div>
+<div class="lesson"><b>Leçon 4 - Vol :</b> Altitude maximum 11 000 m, comme un vrai avion de ligne.</div>
 <div class="lesson"><b>Leçon 5 - Atterrissage :</b> Descends doucement, réduis les gaz, touche la piste à basse vitesse.</div>
 <h3>Quiz rapide</h3><p>À quelle vitesse peut-on décoller ?</p>
 <button onclick="quiz(false)">100 km/h</button>
@@ -88,16 +88,16 @@ footer{text-align:center;padding:16px;color:#ffd700}
 </div>
 <footer>GSIASTUDIO © 2026</footer>
 <script>
-let alt=0,vit=0,cap=90,fuel=100,dist=0,score=0,auto=false,phase='piste',t=0,px=90;
+let alt=0,vit=0,cap=90,fuel=100,dist=0,score=0,auto=false,phase='piste',t=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 function msg(s){$('msg').innerText=s}
 function voix(s){try{let u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';speechSynthesis.speak(u)}catch(e){}}
 function decoller(){auto=false;phase='roulage';$('gaz').value=95;msg('Manette poussée ! L\'avion roule sur la piste... attends 250 km/h.');voix('Roulage, plein gaz')}
-function autopilote(){if(phase!='vol'){msg('Décolle d\'abord, puis active le pilote automatique en vol.');return}auto=true;msg('🤖 Pilote automatique ACTIVÉ.');voix('Pilote automatique activé')}
+function autopilote(){if(phase!='vol'){msg('Décolle d\'abord, puis active le pilote automatique en vol.');return}auto=true;msg('🤖 Pilote automatique ACTIVÉ. Altitude de croisière 10 000 m.');voix('Pilote automatique activé')}
 function manuel(){auto=false;msg('🕹️ Mode manuel. À toi la manette, Commandant !')}
 function atterrir(){if(phase!='vol'){msg('Tu es déjà au sol.');return}phase='atterrissage';auto=true;msg('🛬 Descente vers la piste...');voix('Atterrissage en cours')}
-function monter(){if(vit<250){msg('⚠️ Trop tôt ! Vitesse '+Math.round(vit)+' km/h. Il faut 250 km/h pour décoller.');return}if(phase=='roulage'){phase='vol';score+=50;msg('🎉 Décollage ! +50 points. Tu es en vol.');voix('Décollage réussi')}else if(phase=='vol'&&!auto){alt+=200;score+=5}}
+function monter(){if(vit<250){msg('⚠️ Trop tôt ! Vitesse '+Math.round(vit)+' km/h. Il faut 250 km/h pour décoller.');return}if(phase=='roulage'){phase='vol';score+=50;msg('🎉 Décollage ! +50 points. Tu es en vol.');voix('Décollage réussi')}else if(phase=='vol'&&!auto){alt=Math.min(11000,alt+200);score+=5}}
 function descendre(){if(phase=='vol'&&!auto)alt=Math.max(0,alt-200)}
 function tourner(d){if(!auto){cap=(cap+d+360)%360;score+=2}}
 function frein(){$('gaz').value=0;if(phase=='piste'||phase=='roulage')msg('🛑 Frein serré, avion arrêté sur la piste.')}
@@ -117,17 +117,19 @@ function avion(x,y,angle){
 }
 function boucle(){
  t++;let gaz=+$('gaz').value;$('gaztxt').innerText=gaz+'%';
- if(auto&&phase=='vol'){gaz=75;$('gaz').value=75;alt+=(3000-alt)*.01;vit+=(650-vit)*.02}
- else if(phase=='atterrissage'){alt=Math.max(0,alt-12);vit=Math.max(0,vit-2.5);$('gaz').value=Math.max(0,gaz-1);
-   if(alt==0){phase='roulage';auto=false;msg('🛬 Touché ! Roule doucement et freine.');if(vit<260)score+=100}
+ if(auto&&phase=='vol'){gaz=75;$('gaz').value=75;alt+=(10000-alt)*.005;vit+=(850-vit)*.02}
+ else if(phase=='atterrissage'){alt=Math.max(0,alt-18);vit=Math.max(0,vit-3);$('gaz').value=Math.max(0,gaz-1);
+   if(alt==0){phase='roulage';auto=false;msg('🛬 Touché ! Roule doucement et freine.');if(vit<300)score+=100}
  }else{
-   let cible=gaz*7;vit+=(cible-vit)*.025;
+   let cible=gaz*9;vit+=(cible-vit)*.025;
    if(phase=='piste'&&vit>5)phase='roulage';
-   if(phase=='roulage'&&vit>=250&&gaz>80){/* prêt, attend Monter ou auto-rotation douce */ if(t%2==0)msg('✅ 250 km/h atteint ! Clique sur ⬆️ Monter pour décoller.')}
-   if(phase=='vol'){if(vit>250)alt+=gaz*.18;else alt=Math.max(0,alt-6)}
+   if(phase=='roulage'&&vit>=250&&gaz>80)msg('✅ 250 km/h atteint ! Clique sur ⬆️ Monter pour décoller.');
+   if(phase=='vol'){if(vit>250&&alt<11000)alt+=gaz*.18;else if(vit<=250)alt=Math.max(0,alt-6);if(alt>11000)alt=11000}
    if(phase=='roulage'&&vit<5&&gaz==0)phase='piste';
  }
+ if(alt>11000)alt=11000;
  if(phase=='vol'||phase=='atterrissage'){dist+=vit/36000;fuel=Math.max(0,fuel-.008)}
+ if(alt>=11000&&phase=='vol')msg('⚠️ Altitude maximum 11 000 m atteinte. On ne monte plus.');
  if(dist>=+$('dest').value&&phase=='vol')msg('🏁 Destination atteinte ! Clique sur ATTERRISSAGE.');
  $('alt').innerText=Math.round(alt)+' m';$('vit').innerText=Math.round(vit)+' km/h';
  $('cap').innerText=cap+'°';$('fuel').innerText=Math.round(fuel)+'%';
@@ -139,8 +141,8 @@ function boucle(){
  ctx.fillStyle='#333';ctx.fillRect(0,308,800,28);
  ctx.fillStyle='white';let off=phase=='piste'?0:(t*Math.max(1,vit/40))%90;
  for(let i=-1;i<11;i++)ctx.fillRect(i*90-off,320,48,4);
- let py=272-Math.min(200,alt/15);
- let angle=phase=='vol'&&vit>250?-.18:(phase=='atterrissage'?.08:0);
+ let py=272-Math.min(200,alt/55);
+ let angle=phase=='vol'&&vit>250&&alt<10000?-.18:(phase=='atterrissage'?.08:0);
  avion(phase=='piste'?150:260,py,angle);
  ctx.fillStyle='#062b1f';ctx.font='bold 19px Arial';
  ctx.fillText(phase=='piste'?'🛫 SUR LA PISTE':phase=='roulage'?'🛫 ROULAGE '+Math.round(vit)+' km/h':auto?'🤖 AUTOPILOTE':'🕹️ EN VOL',18,30);
