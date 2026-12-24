@@ -14,6 +14,8 @@ h1{margin:0;color:#ffd700;font-size:28px}.sub{color:#d8ffe9;font-size:14px}
 .hero{width:100%;max-width:900px;display:block;margin:0 auto;border-bottom:3px solid #ffd700}
 .wrap{max-width:900px;margin:auto;padding:10px}
 #install{width:100%;padding:16px;margin:10px 0;background:#ffd700;color:#062b1f;border:0;border-radius:14px;font-size:18px;font-weight:bold}
+.vues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.vues button{opacity:.65}.vues button.actif{opacity:1;outline:3px solid #fff}
 canvas{width:100%;aspect-ratio:800/460;display:block;background:#7ec8ff;border:3px solid #ffd700;border-radius:16px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
 .card{background:#0b3d2c;border:1px solid #ffd700;border-radius:12px;padding:10px;text-align:center}
@@ -33,11 +35,15 @@ footer{text-align:center;padding:16px;color:#ffd700}
 <body>
 <header>
 <h1>✈️ GSIA AVION PILOT</h1>
-<div class="sub">Cockpit • Formation • Pilote Automatique<br>Par <b>Gsiastudio</b> - Avec Génie Savant d'IA, on s'en sort toujours gagnant</div>
+<div class="sub">Cockpit • Vue Extérieure • Formation<br>Par <b>Gsiastudio</b> - Avec Génie Savant d'IA, on s'en sort toujours gagnant</div>
 </header>
 <img class="hero" src="avion.jpg" alt="Avion de chasse GSIA Avion Pilot">
 <div class="wrap">
 <button id="install" onclick="installer()">📲 INSTALLER L'APPLICATION</button>
+<div class="vues">
+<button id="btnCockpit" class="blue actif" onclick="vue='cockpit';majVue()">👨‍✈️ VUE COCKPIT</button>
+<button id="btnExt" class="green" onclick="vue='exterieur';majVue()">🌍 VUE EXTÉRIEURE</button>
+</div>
 <canvas id="c" width="800" height="460"></canvas>
 <div id="msg">Tu es dans le cockpit, avion sur la piste. Pousse la manette des gaz.</div>
 <div class="grid">
@@ -75,12 +81,11 @@ footer{text-align:center;padding:16px;color:#ffd700}
 </div>
 </section>
 <section>
-<h2>🎓 Mode Formation - Dans le Cockpit</h2>
-<div class="lesson"><b>Leçon 1 - Le tableau de bord :</b> À gauche la vitesse, au centre l'horizon, à droite l'altitude.</div>
-<div class="lesson"><b>Leçon 2 - La piste :</b> Garde la ligne blanche centrale bien au milieu du pare-brise.</div>
-<div class="lesson"><b>Leçon 3 - Décollage :</b> Manette à fond, à 250 km/h tire le manche, le nez se lève.</div>
-<div class="lesson"><b>Leçon 4 - Vol :</b> Altitude maximum 11 000 m. Pilote automatique possible.</div>
-<div class="lesson"><b>Leçon 5 - Atterrissage :</b> Vise le début de la piste, descends doucement.</div>
+<h2>🎓 Mode Formation</h2>
+<div class="lesson"><b>Vue Cockpit :</b> pilote, tableau de bord, piste au centre du pare-brise.</div>
+<div class="lesson"><b>Vue Extérieure :</b> l'avion décolle, monte et survole villes, mer et pays.</div>
+<div class="lesson"><b>Décollage :</b> manette à fond, à 250 km/h tire le manche.</div>
+<div class="lesson"><b>Vol :</b> altitude maximum 11 000 m, pilote automatique possible.</div>
 <h3>Quiz rapide</h3><p>À quelle vitesse peut-on décoller ?</p>
 <button onclick="quiz(false)">100 km/h</button>
 <button class="green" onclick="quiz(true)">250 km/h</button>
@@ -91,35 +96,104 @@ footer{text-align:center;padding:16px;color:#ffd700}
 </div>
 <footer>GSIASTUDIO © 2026</footer>
 <script>
-let alt=0,vit=0,cap=90,fuel=100,dist=0,score=0,auto=false,phase='piste',t=0,manche=0,installEvent=null;
+let alt=0,vit=0,cap=90,fuel=100,dist=0,score=0,auto=false,phase='piste',t=0,manche=0,installEvent=null,vue='cockpit';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
-async function installer(){
- if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null}
- else alert("Pour installer :\n1. Clique sur les 3 points ⋮ en haut de Chrome\n2. Clique sur 'Ajouter à l'écran d'accueil' ou 'Installer l'application'\n3. Clique sur Installer\n\nL'icône GSIA Avion Pilot va apparaître sur ton téléphone.");
-}
+async function installer(){if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null}else alert("Pour installer :\n1. Clique sur les 3 points ⋮ en haut de Chrome\n2. 'Ajouter à l'écran d'accueil'\n3. Installer")}
+function majVue(){$('btnCockpit').classList.toggle('actif',vue=='cockpit');$('btnExt').classList.toggle('actif',vue=='exterieur');msg(vue=='cockpit'?'👨‍✈️ Vue cockpit : pilote et tableau de bord.':'🌍 Vue extérieure : avion et paysage.')}
 function msg(s){$('msg').innerText=s}
 function voix(s){try{let u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';speechSynthesis.speak(u)}catch(e){}}
 function decoller(){auto=false;phase='roulage';$('gaz').value=95;msg('Manette poussée ! La piste défile... attends 250 km/h.');voix('Roulage, plein gaz')}
 function autopilote(){if(phase!='vol'){msg('Décolle d\'abord, puis active le pilote automatique.');return}auto=true;msg('🤖 Pilote automatique ACTIVÉ. Croisière 10 000 m.');voix('Pilote automatique activé')}
-function manuel(){auto=false;msg('🕹️ Mode manuel. À toi le manche, Commandant !')}
+function manuel(){auto=false;msg('🕹️ Mode manuel. À toi le manche !')}
 function atterrir(){if(phase!='vol'){msg('Tu es déjà au sol.');return}phase='atterrissage';auto=true;msg('🛬 Piste en vue, descente...');voix('Atterrissage en cours')}
 function monter(){manche=1;setTimeout(()=>manche=0,600);
  if(vit<250){msg('⚠️ Trop tôt ! '+Math.round(vit)+' km/h. Il faut 250 km/h.');return}
- if(phase=='roulage'){phase='vol';score+=50;msg('🎉 Le nez se lève, décollage ! +50 points.');voix('Décollage réussi')}
+ if(phase=='roulage'){phase='vol';score+=50;msg('🎉 Décollage ! +50 points. Change de vue pour voir le paysage !');voix('Décollage réussi')}
  else if(phase=='vol'&&!auto){alt=Math.min(11000,alt+200);score+=5}}
 function descendre(){manche=-1;setTimeout(()=>manche=0,600);if(phase=='vol'&&!auto)alt=Math.max(0,alt-200)}
 function tourner(d){if(!auto){cap=(cap+d+360)%360;score+=2}}
 function frein(){$('gaz').value=0;msg('🛑 Frein serré.')}
 function parler(){voix('Altitude '+Math.round(alt)+' mètres. Vitesse '+Math.round(vit)+' kilomètres heure.')}
-function quiz(ok){$('quizres').innerText=ok?'✅ Bravo ! +20 points.':'❌ Non, relis la leçon 3.';if(ok)score+=20}
+function quiz(ok){$('quizres').innerText=ok?'✅ Bravo ! +20 points.':'❌ Non.';if(ok)score+=20}
+function pays(){if(dist<20)return'🇹🇬 Lomé, Togo';if(dist<180)return'🇬🇭 Ghana';if(dist<450)return'🇨🇮 Côte d\'Ivoire';if(dist<800)return'🇸🇳 Sénégal';return'🇲🇱 Mali'}
 function cadran(x,y,r,titre,valeur,max){
- ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
- ctx.strokeStyle='#ffd700';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#ffd700';ctx.lineWidth=3;ctx.stroke();
  let a=Math.PI*.75+(Math.min(valeur,max)/max)*Math.PI*1.5;
  ctx.strokeStyle='red';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*(r-10),y+Math.sin(a)*(r-10));ctx.stroke();
  ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(titre,x,y+r-12);ctx.textAlign='left';
+}
+function ciel(){
+ let g=ctx.createLinearGradient(0,0,0,460);g.addColorStop(0,'#5db9ff');g.addColorStop(.6,'#dff4ff');g.addColorStop(1,'#fff2cc');
+ ctx.fillStyle=g;ctx.fillRect(0,0,800,460);
+ ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(690,60,32,0,7);ctx.fill();
+ ctx.fillStyle='white';for(let i=0;i<5;i++){let cx=((i*210-(phase=='vol'?t*3:t*.3))%950+950)%950-80;ctx.beginPath();ctx.ellipse(cx,55+i*34,58,19,0,0,7);ctx.fill()}
+}
+function dessinerCockpit(gaz){
+ ciel();
+ let horizon=210+Math.min(90,alt/80)+(manche*18);
+ ctx.fillStyle='#3d9b4f';ctx.fillRect(0,horizon,800,460-horizon);
+ ctx.fillStyle='#1e88c7';ctx.fillRect(0,horizon+55,800,45);
+ let bas=Math.max(90,340-alt/28),haut=Math.max(8,34-alt/250);
+ ctx.fillStyle='#333';ctx.beginPath();ctx.moveTo(400-haut,horizon);ctx.lineTo(400+haut,horizon);ctx.lineTo(400+bas,360);ctx.lineTo(400-bas,360);ctx.fill();
+ ctx.fillStyle='white';let off=(t*Math.max(0,vit/18))%70;
+ for(let i=0;i<6;i++){let y=horizon+((i*70+off)%210);let w=3+(y-horizon)/14;ctx.fillRect(400-w/2,y,w,22)}
+ ctx.strokeStyle='#1a1a1a';ctx.lineWidth=26;ctx.strokeRect(0,0,800,360);
+ ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,120);ctx.moveTo(0,300);ctx.lineTo(210,360);ctx.moveTo(800,300);ctx.lineTo(590,360);ctx.stroke();
+ ctx.fillStyle='#16202a';ctx.fillRect(0,340,800,120);ctx.fillStyle='#0b5a3a';ctx.fillRect(0,340,800,8);
+ cadran(120,405,48,'VITESSE',vit,900);cadran(680,405,48,'ALTITUDE',alt,11000);
+ ctx.fillStyle='#2196f3';ctx.beginPath();ctx.arc(400,400,50,Math.PI,0);ctx.fill();
+ ctx.fillStyle='#8d5a2b';ctx.beginPath();ctx.arc(400,400,50,0,Math.PI);ctx.fill();
+ ctx.strokeStyle='#ffd700';ctx.lineWidth=4;ctx.beginPath();ctx.arc(400,400,50,0,7);ctx.stroke();
+ ctx.strokeStyle='white';ctx.beginPath();ctx.moveTo(360,400);ctx.lineTo(440,400);ctx.stroke();
+ ctx.fillStyle='#5d3a1a';ctx.beginPath();ctx.arc(255,385,27,0,7);ctx.fill();
+ ctx.fillStyle='#111';ctx.beginPath();ctx.arc(255,372,28,Math.PI,0);ctx.fill();
+ ctx.fillStyle='#0b5a3a';ctx.beginPath();ctx.ellipse(255,448,52,34,0,Math.PI,0);ctx.fill();
+ ctx.fillStyle='#ffd700';ctx.font='bold 14px Arial';ctx.fillText('PILOTE',228,455);
+ ctx.save();ctx.translate(330,445);ctx.rotate(manche*.25);
+ ctx.strokeStyle='#111';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,15);ctx.lineTo(0,-42);ctx.stroke();
+ ctx.strokeStyle='#ffd700';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-34,-42);ctx.lineTo(34,-42);ctx.stroke();ctx.restore();
+ ctx.fillStyle='#333';ctx.fillRect(520,365,16,80);
+ ctx.fillStyle='red';ctx.beginPath();ctx.arc(528,445-gaz*.75,15,0,7);ctx.fill();
+ ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.fillText('GAZ '+gaz+'%',500,360);
+}
+function avionExt(x,y,angle){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.fillStyle='#f5f7fa';ctx.strokeStyle='#0b5a3a';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(0,0,95,20,0,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#0b5a3a';ctx.beginPath();ctx.moveTo(-78,-8);ctx.lineTo(-118,-54);ctx.lineTo(-86,-54);ctx.lineTo(-50,-10);ctx.fill();
+ ctx.fillStyle='#ffd700';ctx.beginPath();ctx.moveTo(-5,6);ctx.lineTo(-52,54);ctx.lineTo(-14,54);ctx.lineTo(28,8);ctx.fill();
+ ctx.fillStyle='#2196f3';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(-42+i*16,-6,5,0,7);ctx.fill()}
+ ctx.fillStyle='#123';ctx.beginPath();ctx.ellipse(76,-7,15,8,-.3,0,7);ctx.fill();
+ ctx.fillStyle='#0b5a3a';ctx.font='bold 15px Arial';ctx.fillText('GSIA',-18,14);
+ if(alt<80){ctx.strokeStyle='#333';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-38,17);ctx.lineTo(-38,36);ctx.moveTo(50,17);ctx.lineTo(50,36);ctx.stroke();
+ ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-38,41,10,0,7);ctx.arc(50,41,10,0,7);ctx.fill()}
+ ctx.restore();
+}
+function dessinerExterieur(){
+ ciel();
+ let sol=alt<300?360:400;
+ ctx.fillStyle='#7ec8a9';ctx.beginPath();ctx.moveTo(0,sol-70);
+ for(let i=0;i<=8;i++)ctx.lineTo(i*100,sol-70-((i%2)*45));ctx.lineTo(800,460);ctx.lineTo(0,460);ctx.fill();
+ ctx.fillStyle='#2e7d32';ctx.fillRect(0,sol,800,460-sol);
+ ctx.fillStyle='#1e88c7';ctx.fillRect(0,sol+42,800,34);
+ let vitSol=phase=='piste'?0:Math.max(1,vit/45);
+ let off=(t*vitSol)%120;
+ for(let i=-1;i<9;i++){let x=i*120-off;
+  ctx.fillStyle='#fff8e1';ctx.fillRect(x,sol-38,42,38);
+  ctx.fillStyle='#c62828';ctx.beginPath();ctx.moveTo(x-4,sol-38);ctx.lineTo(x+21,sol-58);ctx.lineTo(x+46,sol-38);ctx.fill();
+  ctx.fillStyle='#1b5e20';ctx.beginPath();ctx.arc(x+78,sol-28,20,0,7);ctx.fill();
+  ctx.fillStyle='#5d3a1a';ctx.fillRect(x+74,sol-14,8,16);
+ }
+ if(alt<600){ctx.fillStyle='#333';ctx.fillRect(0,392,800,34);
+  ctx.fillStyle='white';let o=(t*Math.max(0,vit/35))%90;
+  for(let i=-1;i<11;i++)ctx.fillRect(i*90-o,406,48,5);}
+ let py=352-Math.min(255,alt/42);
+ let angle=phase=='vol'&&alt<2500?-.20:(phase=='atterrissage'?.09:0);
+ avionExt(phase=='piste'?190:330,py,angle);
+ ctx.fillStyle='rgba(6,43,31,.85)';ctx.fillRect(18,18,300,44);
+ ctx.fillStyle='#ffd700';ctx.font='bold 22px Arial';ctx.fillText(pays(),34,48);
 }
 function boucle(){
  t++;let gaz=+$('gaz').value;$('gaztxt').innerText=gaz+'%';
@@ -136,47 +210,9 @@ function boucle(){
  $('alt').innerText=Math.round(alt)+' m';$('vit').innerText=Math.round(vit)+' km/h';
  $('cap').innerText=cap+'°';$('fuel').innerText=Math.round(fuel)+'%';
  $('dist').innerText=dist.toFixed(1)+' km';$('score').innerText=score;
- // VUE COCKPIT
- let horizon=210+Math.min(90,alt/80)+(manche*18);
- let grd=ctx.createLinearGradient(0,0,0,460);grd.addColorStop(0,'#5db9ff');grd.addColorStop(.55,'#dff4ff');grd.addColorStop(.56,'#3d9b4f');grd.addColorStop(1,'#2e7d32');
- ctx.fillStyle=grd;ctx.fillRect(0,0,800,460);
- ctx.fillStyle='#ffd54f';ctx.beginPath();ctx.arc(690,60,32,0,7);ctx.fill();
- ctx.fillStyle='white';for(let i=0;i<4;i++){let cx=((i*240-(phase=='vol'?t*3:t*.3))%950+950)%950-80;ctx.beginPath();ctx.ellipse(cx,55+i*32,58,19,0,0,7);ctx.fill()}
- // piste en perspective
- let bas=Math.max(90,340-alt/28),haut=Math.max(8,34-alt/250);
- ctx.fillStyle='#333';ctx.beginPath();ctx.moveTo(400-haut,horizon);ctx.lineTo(400+haut,horizon);ctx.lineTo(400+bas,360);ctx.lineTo(400-bas,360);ctx.fill();
- ctx.fillStyle='white';
- let off=(t*Math.max(0,vit/18))%70;
- for(let i=0;i<6;i++){let y=horizon+((i*70+off)%210);let w=3+(y-horizon)/14;ctx.fillRect(400-w/2,y,w,22)}
- ctx.fillStyle='#ffd700';ctx.fillRect(400-bas,350,bas*2,6);
- // cadre pare-brise
- ctx.strokeStyle='#1a1a1a';ctx.lineWidth=26;ctx.strokeRect(0,0,800,360);
- ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(400,0);ctx.lineTo(400,120);ctx.moveTo(0,300);ctx.lineTo(210,360);ctx.moveTo(800,300);ctx.lineTo(590,360);ctx.stroke();
- // tableau de bord
- ctx.fillStyle='#16202a';ctx.fillRect(0,340,800,120);
- ctx.fillStyle='#0b5a3a';ctx.fillRect(0,340,800,8);
- cadran(120,405,48,'VITESSE',vit,900);
- cadran(680,405,48,'ALTITUDE',alt,11000);
- // horizon artificiel
- ctx.fillStyle='#2196f3';ctx.beginPath();ctx.arc(400,400,50,Math.PI,0);ctx.fill();
- ctx.fillStyle='#8d5a2b';ctx.beginPath();ctx.arc(400,400,50,0,Math.PI);ctx.fill();
- ctx.strokeStyle='#ffd700';ctx.lineWidth=4;ctx.beginPath();ctx.arc(400,400,50,0,7);ctx.stroke();
- ctx.strokeStyle='white';ctx.beginPath();ctx.moveTo(360,400);ctx.lineTo(440,400);ctx.stroke();
- // pilote : tête + épaules à gauche
- ctx.fillStyle='#5d3a1a';ctx.beginPath();ctx.arc(255,385,27,0,7);ctx.fill();
- ctx.fillStyle='#111';ctx.beginPath();ctx.arc(255,372,28,Math.PI,0);ctx.fill();
- ctx.fillStyle='#0b5a3a';ctx.beginPath();ctx.ellipse(255,448,52,34,0,Math.PI,0);ctx.fill();
- ctx.fillStyle='#ffd700';ctx.font='bold 14px Arial';ctx.fillText('PILOTE',228,455);
- // manche qui bouge
- ctx.save();ctx.translate(330,445);ctx.rotate(manche*.25);
- ctx.strokeStyle='#111';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,15);ctx.lineTo(0,-42);ctx.stroke();
- ctx.strokeStyle='#ffd700';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-34,-42);ctx.lineTo(34,-42);ctx.stroke();ctx.restore();
- // manette des gaz
- ctx.fillStyle='#333';ctx.fillRect(520,365,16,80);
- ctx.fillStyle='red';ctx.beginPath();ctx.arc(528,445-gaz*.75,15,0,7);ctx.fill();
- ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.fillText('GAZ '+gaz+'%',500,360);
- ctx.fillStyle='#062b1f';ctx.font='bold 20px Arial';
- ctx.fillText(phase=='piste'?'🛫 SUR LA PISTE':phase=='roulage'?'🛫 ROULAGE '+Math.round(vit)+' km/h':auto?'🤖 AUTOPILOTE':'🕹️ EN VOL',24,38);
+ if(vue=='cockpit')dessinerCockpit(gaz);else dessinerExterieur();
+ ctx.fillStyle='#062b1f';ctx.font='bold 19px Arial';
+ if(vue=='cockpit')ctx.fillText(phase=='piste'?'🛫 SUR LA PISTE':phase=='roulage'?'🛫 ROULAGE '+Math.round(vit)+' km/h':auto?'🤖 AUTOPILOTE':'🕹️ EN VOL',24,38);
  requestAnimationFrame(boucle);
 }
 boucle();
