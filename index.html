@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GSIA Avion Pilot</title>
+<meta name="theme-color" content="#062b1f">
+<link rel="manifest" href='data:application/manifest+json,{"name":"GSIA Avion Pilot","short_name":"Avion Pilot","start_url":".","display":"standalone","background_color":"%23062b1f","theme_color":"%23062b1f","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/744/744502.png","sizes":"512x512","type":"image/png"}]}'>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#062b1f;color:#fff}
+header{text-align:center;padding:14px;background:linear-gradient(135deg,#062b1f,#0b5a3a)}
+h1{margin:0;color:#ffd700;font-size:28px}
+.sub{color:#d8ffe9;font-size:14px}
+.wrap{max-width:900px;margin:auto;padding:10px}
+canvas{width:100%;height:320px;background:linear-gradient(#7ec8ff,#e8f7ff);border:3px solid #ffd700;border-radius:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.card{background:#0b3d2c;border:1px solid #ffd700;border-radius:12px;padding:10px;text-align:center}
+.card b{color:#ffd700;font-size:20px}
+.btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+button{padding:14px;border:0;border-radius:12px;background:#ffd700;color:#062b1f;font-weight:bold;font-size:16px}
+button.green{background:#19c37d;color:#fff}button.red{background:#e63946;color:#fff}button.blue{background:#2196f3;color:#fff}
+section{background:#fff;color:#123;border-radius:14px;padding:14px;margin:12px 0}
+h2{color:#0b5a3a;margin-top:0}
+.lesson{border-left:5px solid #ffd700;background:#f4fff8;padding:10px;margin:8px 0;border-radius:8px}
+select,input[type=range]{width:100%;padding:12px;margin:8px 0}
+#msg{background:#fff3cd;color:#664d03;padding:12px;border-radius:12px;font-weight:bold;text-align:center;margin:10px 0}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+footer{text-align:center;padding:16px;color:#ffd700}
+</style>
+</head>
+<body>
+<header>
+<h1>✈️ GSIA AVION PILOT</h1>
+<div class="sub">Formation • Pilote Automatique • Mode Manuel<br>Par <b>Gsiastudio</b> - Avec Génie Savant d'IA, on s'en sort toujours gagnant</div>
+</header>
+<div class="wrap">
+<canvas id="c" width="800" height="320"></canvas>
+<div id="msg">Bienvenue Commandant ! Choisis une destination, puis clique sur DÉCOLLAGE.</div>
+
+<div class="grid">
+<div class="card">Altitude<br><b id="alt">0 m</b></div>
+<div class="card">Vitesse<br><b id="vit">0 km/h</b></div>
+<div class="card">Cap<br><b id="cap">90° Est</b></div>
+<div class="card">Carburant<br><b id="fuel">100%</b></div>
+<div class="card">Distance<br><b id="dist">0 km</b></div>
+<div class="card">Score<br><b id="score">0</b></div>
+</div>
+
+<label><b>Destination :</b></label>
+<select id="dest">
+<option value="150">Lomé → Accra (150 km)</option>
+<option value="400">Lomé → Abidjan (400 km)</option>
+<option value="700">Lomé → Dakar (700 km)</option>
+<option value="1200">Lomé → Bamako (1200 km)</option>
+</select>
+
+<div class="btns">
+<button class="green" onclick="decoller()">🛫 DÉCOLLAGE</button>
+<button class="blue" onclick="autopilote()">🤖 PILOTE AUTOMATIQUE</button>
+<button onclick="manuel()">🕹️ MODE MANUEL</button>
+<button class="red" onclick="atterrir()">🛬 ATTERRISSAGE</button>
+</div>
+
+<section>
+<h2>🕹️ Commandes Manuelles</h2>
+<label>Gaz / Puissance moteur</label>
+<input type="range" id="gaz" min="0" max="100" value="0">
+<div class="controls">
+<button onclick="tourner(-10)">⬅️ Gauche</button>
+<button onclick="monter()">⬆️ Monter</button>
+<button onclick="tourner(10)">Droite ➡️</button>
+<button onclick="descendre()">⬇️ Descendre</button>
+<button onclick="klaxon()">📣 Signal</button>
+<button onclick="parler()">🔊 Copilote</button>
+</div>
+</section>
+
+<section>
+<h2>🎓 Mode Formation - Apprendre à Piloter</h2>
+<div class="lesson"><b>Leçon 1 - Le cockpit :</b> L'altimètre montre la hauteur, la vitesse montre si tu vas assez vite pour voler, la boussole montre la direction.</div>
+<div class="lesson"><b>Leçon 2 - Décollage :</b> Mets les gaz à fond, attends 250 km/h, puis monte doucement. Ne monte jamais trop fort.</div>
+<div class="lesson"><b>Leçon 3 - Vol :</b> Garde une altitude stable, surveille le carburant et reste sur le bon cap.</div>
+<div class="lesson"><b>Leçon 4 - Pilote automatique :</b> Il maintient l'altitude, la vitesse et la route tout seul. Le pilote surveille toujours.</div>
+<div class="lesson"><b>Leçon 5 - Atterrissage :</b> Descends doucement, réduis la vitesse à 220 km/h, vise la piste.</div>
+<h3>Quiz rapide</h3>
+<p>À quelle vitesse peut-on décoller ?</p>
+<button onclick="quiz(false)">100 km/h</button>
+<button class="green" onclick="quiz(true)">250 km/h</button>
+<button onclick="quiz(false)">50 km/h</button>
+<p id="quizres"></p>
+</section>
+
+<section>
+<h2>ℹ️ Important</h2>
+<p>Cette application est une <b>simulation de formation</b>. Elle ne pilote pas un vrai avion. Elle sert à apprendre, s'entraîner et comprendre le pilotage en toute sécurité.</p>
+<p><b>Contact Gsiastudio :</b> 92 81 75 93</p>
+</section>
+</div>
+<footer>GSIASTUDIO © 2026</footer>
+
+<script>
+let alt=0,vit=0,cap=90,fuel=100,dist=0,score=0,auto=false,enVol=false,x=80,y=260,t=0;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function msg(s){document.getElementById('msg').innerText=s}
+function voix(s){try{let u=new SpeechSynthesisUtterance(s);u.lang='fr-FR';speechSynthesis.speak(u)}catch(e){}}
+function decoller(){enVol=true;auto=false;document.getElementById('gaz').value=90;msg('Décollage en cours... Gaz à fond, on monte !');voix('Décollage en cours')}
+function autopilote(){if(!enVol){msg('Décolle d\'abord, puis active le pilote automatique.');return}auto=true;msg('🤖 Pilote automatique ACTIVÉ. L\'avion suit la route tout seul.');voix('Pilote automatique activé')}
+function manuel(){auto=false;msg('🕹️ Mode manuel. À toi de piloter, Commandant !')}
+function atterrir(){auto=true;msg('🛬 Atterrissage automatique en cours... Descente douce.');voix('Atterrissage en cours')}
+function monter(){if(enVol&&!auto){alt+=200;score+=5}}
+function descendre(){if(enVol&&!auto){alt=Math.max(0,alt-200);score+=5}}
+function tourner(d){if(!auto){cap=(cap+d+360)%360;score+=2}}
+function klaxon(){msg('📣 Signal envoyé à la tour de contrôle : GSIA Pilot en vol.')}
+function parler(){voix('Altitude '+Math.round(alt)+' mètres. Vitesse '+Math.round(vit)+' kilomètres heure. Carburant '+Math.round(fuel)+' pour cent.')}
+function quiz(ok){document.getElementById('quizres').innerText=ok?'✅ Bravo ! Bonne réponse, +20 points.':'❌ Non, réessaie. Relis la leçon 2.';if(ok)score+=20}
+function boucle(){
+ t++;
+ let gaz=+document.getElementById('gaz').value;
+ if(enVol){
+   if(auto){gaz=75;document.getElementById('gaz').value=75;
+     if(document.getElementById('msg').innerText.includes('Atterrissage')){alt=Math.max(0,alt-15);vit=Math.max(0,vit-2);if(alt==0&&vit<50){enVol=false;auto=false;score+=100;msg('🎉 Atterrissage réussi ! +100 points. Bravo Commandant !');voix('Atterrissage réussi')}}
+     else{alt+=(3000-alt)*0.01;vit+=(650-vit)*0.02}
+   }else{
+     vit+=(gaz*7-vit)*0.03;
+     if(vit>250&&alt<4000)alt+=gaz*0.25;
+     if(vit<200&&alt>0)alt-=8;
+   }
+   dist+=vit/3600;fuel=Math.max(0,fuel-0.008);
+   if(fuel<20)msg('⚠️ Attention carburant faible ! Prépare l\'atterrissage.');
+   if(dist>=+document.getElementById('dest').value)msg('🏁 Destination atteinte ! Clique sur ATTERRISSAGE.');
+ }
+ document.getElementById('alt').innerText=Math.round(alt)+' m';
+ document.getElementById('vit').innerText=Math.round(vit)+' km/h';
+ document.getElementById('cap').innerText=cap+'°';
+ document.getElementById('fuel').innerText=Math.round(fuel)+'%';
+ document.getElementById('dist').innerText=dist.toFixed(1)+' km';
+ document.getElementById('score').innerText=score;
+ // dessin
+ ctx.clearRect(0,0,800,320);
+ ctx.fillStyle='#ffe082';ctx.beginPath();ctx.arc(720,50,32,0,7);ctx.fill();
+ ctx.fillStyle='white';
+ for(let i=0;i<5;i++){let cx=(i*190-(t*1.2)%950+950)%950-80;ctx.beginPath();ctx.ellipse(cx,60+i*28,55,18,0,0,7);ctx.fill()}
+ ctx.fillStyle='#2e7d32';ctx.fillRect(0,285,800,35);
+ ctx.fillStyle='#333';ctx.fillRect(0,292,800,14);
+ ctx.fillStyle='white';for(let i=0;i<10;i++)ctx.fillRect(i*85,298,45,3);
+ let py=260-Math.min(190,alt/18);
+ ctx.font='70px Arial';ctx.fillText('✈️',180,py);
+ ctx.fillStyle='#062b1f';ctx.font='bold 18px Arial';
+ ctx.fillText(auto?'🤖 AUTOPILOTE ON':'🕹️ MANUEL',20,30);
+ requestAnimationFrame(boucle);
+}
+boucle();
+</script>
+</body>
+</html>
